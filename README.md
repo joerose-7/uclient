@@ -30,6 +30,8 @@ Being on UConnect's member list does not give access to UClient.
 ## Turning on AI
 Settings, AI, Turn AI on. It uses the `ANTHROPIC_API_KEY` secret already in the Supabase project, so agree on funding first. Set the monthly limit per person on the same page.
 
+The same page has a quality switch. **Economy** (the default) uses Claude Haiku for briefs and call summaries, about 3¢ a brief, and keeps emails on Claude Sonnet. **Standard** uses Sonnet for everything, about 10¢ a brief. These are estimates from list prices.
+
 ## Turning on the Monday digest and Slack
 1. Launch UClient in Settings.
 2. Create a [Resend](https://resend.com) key for a domain the club owns, and a Slack incoming webhook for the channel.

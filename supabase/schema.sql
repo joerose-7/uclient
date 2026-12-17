@@ -133,7 +133,7 @@ insert into public.crm_settings (key, value) values
   ('launched', 'false'), ('ai_enabled', 'false'), ('digest_enabled', 'false'),
   ('rhythm', '{"first":5,"second":10,"claim":14}'),
   ('goals', '{"weekly_emails":50,"weekly_personal":10,"quarter_emails":1200}'),
-  ('cc', '""'), ('ai_cap', '30')
+  ('cc', '""'), ('ai_cap', '30'), ('ai_quality', '"economy"')
 on conflict (key) do nothing;
 
 -- ---------- access rules ----------
