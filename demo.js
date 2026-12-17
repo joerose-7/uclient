@@ -1,0 +1,53 @@
+/* Demo data. Every company and person here is invented, and addresses use
+   reserved .example domains that cannot receive mail. */
+window.UCLIENT_DEMO = () => {
+  const ago = (n, h = 11) => { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(h, 0, 0, 0); return d.toISOString(); };
+  const dt = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const R = 'riley@demo.test', T = 'theo@demo.test', M = 'maya@demo.test', J = 'jonah@demo.test';
+  const team = [{email:R, name:'Riley Park', role:'director'}, {email:T, name:'Theo Marsh', role:'member'}, {email:M, name:'Maya Okafor', role:'member'}, {email:J, name:'Jonah Reyes', role:'member'}, {email:'ana@demo.test', name:'Ana Liu', role:'exec'}, {email:'sam@demo.test', name:'Sam Whitlock', role:'pm'}];
+  const nm = Object.fromEntries(team.map(t => [t.email, t.name]));
+  const templates = [
+    {id:'t1', name:'First email, short', purpose:'first', subject:'{{company}} and a UCLA student team', body:"Hi {{first_name}},\n\n{{personal_line}}\n\nI'm with UConsulting, UCLA's student consulting club. Each quarter our teams take on one focused project at no cost, such as market research or a pricing study.\n\nWould a 15-minute call next week be useful to see if {{company}} has a question we could work on?\n\nBest,\n{{my_name}}", active:true},
+    {id:'t2', name:'First email, project idea', purpose:'first', subject:'A project idea for {{company}}', body:"Hi {{first_name}},\n\n{{personal_line}}\n\nOne idea: a student team could interview 20 customers for {{company}} and report what they say. There is no cost, and it takes one quarter.\n\nOpen to a short call?\n\nBest,\n{{my_name}}", active:true},
+    {id:'t3', name:'Follow-up', purpose:'followup', subject:'Re: {{company}} and a UCLA student team', body:"Hi {{first_name}},\n\nFollowing up on my note. If a student project could help {{company}} this quarter, I'd be glad to share two examples. If someone else is a better person to ask, please point me their way.\n\nBest,\n{{my_name}}", active:true},
+    {id:'t4', name:'Past client check-in', purpose:'reconnect', subject:'Checking in from UConsulting', body:"Hi {{first_name}},\n\nOur team still talks about the {{company}} project. How have things gone since?\n\nWe're choosing projects for next quarter, and I'd be glad to hear if there's a new question on your mind.\n\nBest,\n{{my_name}}", active:true}];
+  const qn = k => { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - 3 * k); return ['Winter','Spring','Summer','Fall'][Math.floor(x.getMonth() / 3)] + ' ' + x.getFullYear(); };
+  const D = {companies:[], contacts:[], activities:[], tasks:[], files:[], templates, team, settings:{launched:true, ai_enabled:true, rhythm:{first:5, second:10, claim:14}, goals:{weekly_emails:12, weekly_personal:4, quarter_emails:300}, cc:'', ai_cap:30}};
+  let n = 0; const id = p => 'demo-' + p + (++n);
+  const act = (c, p, type, days, author, x) => D.activities.push({id:id('a'), company_id:c.id, contact_id:p ? p.id : null, type, direction:'', subject:'', body:'', outcome:'', template_id:null, points:0, author, author_name:nm[author], happened_at:ago(days), created_at:ago(days), ...x});
+  const add = (name, industry, stage, owner, who, outs, o = {}) => {
+    const c = {id:id('c'), name, industry, stage, owner, kind:'lead', archived:false, website:'', about:'', quarter:o.quarter || qn(0), legacy_owner:'', next_step:'', next_date:null, revisit_on:null, fit:{}, handoff:{}, pm_email:null, checkin_days:90, review:'', source:'', last_activity:null, claimed_at:ago(o.claim ?? 9), stage_at:ago(3), created_by:R, ...o.c};
+    D.companies.push(c);
+    const [first, last, title, conn] = who, p = {id:id('p'), company_id:c.id, first, last, title, email:(first + '.' + last).toLowerCase() + '@' + name.toLowerCase().replace(/[^a-z]/g, '') + '.example', phone:'', linkedin:'', connections:conn, notes:'', do_not_contact:false, legacy:{}};
+    D.contacts.push(p); const pts = conn.length >= 3 ? 4 : conn.length === 2 ? 3 : conn.length ? 2 : 0;
+    outs.forEach((d, i) => act(c, p, 'email', d, owner || T, {direction:'out', subject:i ? 'Re: ' + name + ' and a UCLA student team' : name + ' and a UCLA student team', body:i ? 'Following up on my note from last week.' : 'Introduced UConsulting and asked for a 15-minute call.', template_id:i ? 't3' : n % 2 ? 't1' : 't2', points:pts}));
+    (o.a || []).forEach(([t, d, x]) => act(c, p, t, d, o.by || owner || T, x));
+    const l = D.activities.filter(a => a.company_id === c.id).map(a => a.happened_at).sort().pop(); if (l) c.last_activity = l;
+    return [c, p];
+  };
+  add('Tidepool Audio', 'Tech', 'emailed', R, ['Nadia','Voss','Product marketing lead',['UCLA','Grew up in Ventura']], [5]);
+  add('Juniper & Rye', 'Food and Beverage', 'emailed', R, ['Cal','Dobrev','Founder',['UCLA']], [2]);
+  add('Halfmoon Cycles', 'Retail', 'followed', R, ['Priti','Anand','Growth manager',['UCLA','Cycling club','Former consultant']], [17, 11]);
+  add('Lattice Harbor', 'Industrial', 'followed', T, ['Owen','Brandt','Operations director',['Same high school']], [26, 20, 10]);
+  add('Paper Lantern Games', 'Entertainment', 'emailed', T, ['Suki','Arden','Studio manager',['UCLA','Plays in a band']], [4]);
+  add('Corvid Health', 'Healthcare', 'emailed', M, ['Elias','Quist','Strategy associate',['UCLA','Student consulting alum']], [6]);
+  add('Saltgrass Outdoors', 'Retail', 'emailed', J, ['Bea','Lindqvist','Brand lead',[]], [21], {claim:21});
+  add('Meridian Transit Lab', 'Government', 'sourced', null, ['Femi','Adeyemi','Program manager',['UCLA']], []);
+  add('Copperline Credit', 'Financial Services', 'sourced', null, ['Hollis','Tran','Chief of staff',['From Los Angeles']], []);
+  add('Wildflower Commons', 'Social Impact', 'sourced', M, ['Ines','Cabral','Executive director',['Volunteered there','UCLA']], [], {claim:2});
+  add('Brightwater Foods', 'Food and Beverage', 'responded', M, ['Dario','Conti','Head of retail',['UCLA','Family friend']], [9], {a:[['email', 1, {direction:'in', subject:'Re: Brightwater Foods and a UCLA student team', body:'This is interesting. Could you send a few times for next week?'}]], c:{next_step:'Offer three call times', next_date:dt(0)}});
+  add('Northloop Robotics', 'Tech', 'responded', T, ['Greta','Sorell','Partnerships',['Robotics team','UCLA','Same hometown']], [30], {a:[['email', 19, {direction:'in', body:'Looping in our product lead. Give us a couple of weeks.'}]]});
+  add('Fern & Fable Books', 'Retail', 'call1', R, ['Tomas','Reyl','Owner',['UCLA','Book club']], [15], {a:[['email', 12, {direction:'in', body:'Happy to talk. Thursday works.'}], ['call', 4, {outcome:'Interested', body:'Wants more weekday foot traffic from students. One location, small budget, decides alone. Liked the idea of customer interviews.'}]], c:{next_step:'Send the one-page proposal', next_date:dt(2), fit:{learning:4, scope:5, feasible:5, impact:4, name:2}}});
+  add('Orbit Pantry', 'Tech', 'call2', M, ['Leona','Hatch','Chief operating officer',['Student consulting alum','UCLA','Same major']], [28], {a:[['email', 24, {direction:'in', body:'Yes, let us set something up.'}], ['call', 18, {outcome:'Interested', body:'Churn after the second order is the main worry.'}], ['meeting', 6, {outcome:'Needs internal approval', body:'Walked through a churn study. She needs sign-off from the founder by Friday.'}]], c:{next_step:'Ask for the founder’s decision', next_date:dt(-1), fit:{learning:5, scope:4, feasible:4, impact:5, name:3}}});
+  add('Kestrel Mobility', 'Industrial', 'proposal', J, ['Abram','Solis','VP of growth',['UCLA','Family friend']], [35], {a:[['email', 31, {direction:'in', body:'Open to a call.'}], ['call', 25, {outcome:'Interested', body:'Deciding which city to enter next.'}], ['file', 5, {subject:'Proposal: Kestrel market entry'}]], c:{next_step:'Follow up on the proposal', next_date:dt(1), fit:{learning:5, scope:3, feasible:3, impact:4, name:4}}});
+  add('Plume Stationery', 'Retail', 'sow', R, ['Odette','Faro','Founder',['UCLA','From Ventura','Art minor']], [44], {a:[['email', 40, {direction:'in', body:'Love this.'}], ['call', 33, {outcome:'Interested', body:'Wants a campus ambassador plan.'}], ['meeting', 16, {outcome:'Interested', body:'Agreed on scope: 25 interviews, a pricing test and a launch plan.'}]], c:{next_step:'Collect the signed SOW', next_date:dt(3), fit:{learning:4, scope:5, feasible:5, impact:5, name:3}}});
+  const [gl] = add('Glasshouse Fitness', 'Healthcare', 'won', M, ['Ravi','Menon','General manager',['UCLA','Runs marathons']], [60], {a:[['email', 56, {direction:'in', body:'Keen to hear more.'}], ['call', 50, {outcome:'Interested', body:'New members stop coming after week three.'}], ['meeting', 28, {outcome:'Interested', body:'Signed off on a retention study.'}]], c:{kind:'client', pm_email:'sam@demo.test', fit:{learning:5, scope:5, feasible:4, impact:5, name:3}, handoff:{kickoff:dt(5), goals:'Keep more new members past their third week.', scope:'Member survey, 15 interviews and three tested ideas, with a final presentation in week 9.', expect:'Ravi decides. Prefers short texts to long emails.'}}});
+  D.files.push({id:id('f'), company_id:gl.id, name:'Glasshouse signed SOW', category:'Signed SOW', url:'', path:'demo', added_by:M, created_at:ago(21)});
+  D.tasks.push({id:id('k'), company_id:gl.id, title:'Introduce the PM to the client by email', due:dt(1), assignee:R, done_at:null}, {id:id('k'), company_id:null, title:'Refresh the pitch deck for next quarter', due:dt(4), assignee:R, done_at:null});
+  add('Marlowe Streaming', 'Entertainment', 'won', R, ['Petra','Lang','Audience insights',['UCLA','Film society']], [], {quarter:qn(2), a:[['note', 118, {subject:'Final presentation', body:'Petra said the student survey shaped their campus launch.'}]], c:{kind:'past'}});
+  add('Redwood Parcel', 'Industrial', 'won', T, ['Ike','Danner','Operations lead',['Student consulting alum']], [], {quarter:qn(3), a:[['email', 40, {direction:'in', body:'Doing well. Ask me again in the new year.'}]], c:{kind:'past'}});
+  add('Bluestem Energy', 'Industrial', 'later', R, ['Carys','Munro','Communications',['UCLA']], [50], {a:[['email', 46, {direction:'in', body:'Budget freeze this quarter. Please try us again soon.'}]], c:{revisit_on:dt(4)}});
+  add('Vantage Eyewear', 'Retail', 'declined', J, ['Noor','Haddad','Marketing',[]], [33], {a:[['email', 30, {direction:'in', body:'Not for us, but thank you.'}]]});
+  add('Atlas Grocers', 'Retail', 'ghosted', null, ['Wes','Carver','Regional manager',[]], [70, 64, 54], {quarter:qn(1), c:{legacy_owner:'Theo Marsh'}});
+  return D;
+};
