@@ -94,6 +94,9 @@ async function loadAll() {
 }
 function index() {
   const by = (rows, k) => { const m = new Map(); for (const r of rows) { const v = r[k]; if (!m.has(v)) m.set(v, []); m.get(v).push(r); } return m; };
+  /* Project contacts and people with a title first, then whoever was contacted most recently. */
+  const qn = q => { const m = /^(\w+) (\d{4})$/.exec(q || ''); return m ? +m[2] * 4 + ['Winter','Spring','Summer','Fall'].indexOf(m[1]) : 0; };
+  D.contacts.sort((a, b) => (b.title ? 1 : 0) - (a.title ? 1 : 0) || qn(b.legacy?.quarter) - qn(a.legacy?.quarter));
   D.activities.sort((a, b) => a.happened_at < b.happened_at ? 1 : -1);
   IX = {co:new Map(D.companies.map(c => [c.id, c])), ct:by(D.contacts, 'company_id'), ac:by(D.activities, 'company_id'), tk:by(D.tasks, 'company_id'), fl:by(D.files, 'company_id'), key:by(D.companies.map(c => ({c, k:coKey(c.name)})), 'k'), person:new Map(D.contacts.map(c => [c.id, c]))};
 }

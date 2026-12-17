@@ -47,7 +47,7 @@ function checkCompose() {
   const f = $('#composeform'); if (!f) return;
   const n = split(f.conn.value).length, blanks = [...new Set((f.subject.value + ' ' + f.body.value).match(/\{\{\w+\}\}|\[[A-Z][A-Z _-]{2,}\]/g) || [])];
   $('#cpts').textContent = points(n) ? 'worth ' + points(n) + ' points' : 'add at least one for points';
-  $('#cwarn').innerHTML = blanks.length ? `<div class="banner err">Still to fill in: ${esc(blanks.join(', '))}</div>` : '';
+  $('#cwarn').innerHTML = blanks.length ? `<div class="banner err">Still to fill in: ${esc(blanks.join(', '))}</div>` : /\battach(ed|ment)?\b/i.test(f.body.value) ? '<div class="banner">This mentions an attachment. Add the file in Gmail before you send.</div>' : '';
   $('#csend').disabled = !!blanks.length || !(launched() || DEMO) || !f.body.value.trim() || !f.subject.value.trim();
 }
 async function sendCompose(f) {
