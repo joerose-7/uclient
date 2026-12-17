@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
   try {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data: on } = await admin.from("crm_settings").select("key,value").in("key", ["ai_enabled", "ai_cap"]);
+    const { data: on } = await admin.from("crm_settings").select("key,value").in("key", ["ai_enabled", "ai_cap", "ai_quality"]);
     const set = Object.fromEntries((on ?? []).map((r) => [r.key, r.value]));
     if (set.ai_enabled !== true) return json({ error: "AI is switched off. A director can turn it on in Settings." }, 403);
 
@@ -46,9 +46,14 @@ Deno.serve(async (req) => {
     }
     if (b.kind === "summary") prompt = `${co}\nTidy these call notes into plain text with the lines Goal, Constraints, Who decides, Open questions, Next step. Use only what the notes say and write "not discussed" where they are silent. Notes:\n${cut(b.notes, 8000)}`;
 
+    // Economy (the default) uses the cheaper model for internal text. Emails always
+    // use the stronger one, because clients read them.
+    const strong = Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5";
+    const economy = Deno.env.get("ECONOMY_MODEL") ?? "claude-haiku-5-5";
+    const model = set.ai_quality === "standard" || b.kind === "email" ? strong : economy;
     const ask = (headers: Record<string, string>) => fetch("https://api.anthropic.com/v1/messages", {
       method: "POST", headers: { ...headers, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: Deno.env.get("ANTHROPIC_MODEL") ?? "claude-sonnet-5-5", max_tokens: 1800, messages: [{ role: "user", content: prompt }], ...(b.kind === "brief" ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }] } : {}) }),
+      body: JSON.stringify({ model, max_tokens: 1800, messages: [{ role: "user", content: prompt }], ...(b.kind === "brief" ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }] } : {}) }),
     });
     let r = await ask({ "x-api-key": key });
     if (r.status === 401) r = await ask({ authorization: "Bearer " + key });
