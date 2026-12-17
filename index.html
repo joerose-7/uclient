@@ -2,14 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UClient · UConsulting</title>
 <meta name="description" content="Client outreach CRM for UConsulting at UCLA.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='3' y='3' width='14' height='14' rx='3' fill='%23ffe600' stroke='%23141414' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='3' y='3' width='14' height='14' fill='%23F2EDE2' stroke='%231B1A17' stroke-width='2'/%3E%3Cpath d='M6 13h8' stroke='%23B83A22' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style>.brand i{border-radius:3px!important}</style></head>
+</head>
 <body class="out">
 <div class="app">
+  <header class="top">
+    <div class="mast">
+      <div><span class="label">UConsulting at UCLA</span><a class="word" href="#today">U<em>Client</em></a></div>
+      <div class="right"><span class="label">Client outreach ledger</span><span class="date" id="today-date"></span></div>
+    </div>
+    <div class="rule2"></div>
+  </header>
   <nav class="rail" aria-label="Sections">
-    <div class="brand"><i></i>UClient</div>
     <a class="nav nopm" href="#today" data-v="today">Today <b id="nToday"></b></a>
     <a class="nav nopm" href="#dashboard" data-v="dashboard">Dashboard</a>
     <a class="nav nopm" href="#pipeline" data-v="pipeline">Pipeline</a>
@@ -19,14 +25,16 @@
     <a class="nav" href="#handbook" data-v="handbook">Handbook</a>
     <a class="nav diron" href="#settings" data-v="settings">Settings</a>
     <div class="sp"></div>
-    <a class="nav demoexit" href="./">Leave demo</a>
-    <div class="whois" id="who"></div>
-    <button class="lnk" data-act="signout" style="text-align:left;padding-left:10px">Sign out</button>
-    <div class="status" id="status" role="status"></div>
+    <a class="nav me demoexit" href="./">Leave demo</a>
   </nav>
-  <main class="main" id="main"><p class="sub" style="margin-top:20vh;text-align:center">Loading…</p></main>
+  <main class="main" id="main"><p class="sub" style="margin-top:14vh">Loading…</p></main>
+  <footer class="ft">
+    <em>Client outreach for UConsulting.</em>
+    <div class="r"><span id="who"></span><span class="status" id="status" role="status"></span><button class="lnk quiet" data-act="signout">Sign out</button></div>
+  </footer>
 </div>
 <div id="layer"></div>
+<script>(function(){const d=document.getElementById('today-date');const set=()=>{d.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})};set();addEventListener('focus',set);document.addEventListener('visibilitychange',set)})()</script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="demo.js"></script>
